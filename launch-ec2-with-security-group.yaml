@@ -1,0 +1,37 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Launching a single EC2 instance for a Hello World project.
+
+Resources:
+  # 1. THE FIREWALL (Security Group)
+  # This acts like a door. We are opening port 22 (SSH) and port 80 (Web).
+  MySimpleSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Enable SSH and HTTP access
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0 # Allows you to SSH into the server
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0 # Allows you to see your "Hello World" web page
+
+  # 2. THE SERVER (EC2 Instance)
+  MyFirstInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: t3.micro # Free tier eligible
+      # Note: This ID is for Ubuntu 22.04 in the us-east-1 (N. Virginia) region.
+      ImageId: ami-0c7217cdde317cfec 
+      SecurityGroupIds:
+        - !Ref MySimpleSecurityGroup
+      Tags:
+        - Key: Name
+          Value: Hello-World-Server
+
+Outputs:
+  PublicIP:
+    Description: Use this IP to connect to your server
+    Value: !GetAtt MyFirstInstance.PublicIp
